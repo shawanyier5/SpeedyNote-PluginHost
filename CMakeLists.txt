@@ -1416,11 +1416,12 @@ if(SPEEDYNOTE_MODS)
         "${MODHOST_DIR}/ModHost.cpp"
         "${MODHOST_DIR}/SyncModAdapter.cpp"
         "${MODHOST_DIR}/SyncSettingsUI.cpp"
+        "${MODHOST_DIR}/ModManagerUI.cpp"
     )
     target_include_directories(speedynote PRIVATE "${MODHOST_DIR}")
     target_compile_definitions(speedynote PRIVATE SPEEDYNOTE_MODS)
 
-    message(STATUS "Mods: ENABLED (compile-time static, SyncMod linked)")
+    message(STATUS "Mods: ENABLED (compile-time static, SyncMod linked, Mod manager UI)")
 endif()
 
 if(SPEEDYNOTE_ENABLE_MLKIT_INK_OCR)

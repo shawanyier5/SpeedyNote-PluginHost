@@ -162,6 +162,7 @@ static QFileDialog::Options bundleDialogOptions()
 #include "SyncSettingsUI.h"
 #include "SyncModAdapter.h"
 #include "SyncManager.h"
+#include "ModManagerUI.h"
 #endif
 #include "ui/dialogs/DocumentSettingsDialog.h"  // Per-document override panel
 #include "ui/dialogs/CopyPagesToDocDialog.h"  // Plan D1: cross-document page copy
@@ -1069,6 +1070,12 @@ void MainWindow::setupUi() {
     connect(syncSettingsAction, &QAction::triggered, this, [this]() {
         ControlPanelDialog dialog(this, this);
         dialog.switchToSyncTab();
+        dialog.exec();
+    });
+    QAction *modManagerAction = overflowMenu->addAction(tr("Mod 管理..."));
+    connect(modManagerAction, &QAction::triggered, this, [this]() {
+        ControlPanelDialog dialog(this, this);
+        dialog.switchToModTab();
         dialog.exec();
     });
     overflowMenu->addSeparator();

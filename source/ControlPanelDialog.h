@@ -46,6 +46,8 @@ public:
 #ifdef SPEEDYNOTE_MODS
     // PluginHost: 直接打开"同步"标签页（供主界面菜单调用）
     void switchToSyncTab();
+    // PluginHost: 直接打开"Mod"标签页（供主界面菜单调用）
+    void switchToModTab();
 #endif
 
 protected:

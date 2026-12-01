@@ -7,6 +7,7 @@
 #ifdef SPEEDYNOTE_MODS
 // PluginHost: 编译期 Mod 注入的同步设置页；关闭 Mod 时这段代码不存在
 #include "SyncSettingsUI.h"
+#include "ModManagerUI.h"
 #endif
 
 #include <QVBoxLayout>
@@ -184,8 +185,9 @@ ControlPanelDialog::ControlPanelDialog(MainWindow *mainWindow, QWidget *parent)
     createAboutTab();
 
 #ifdef SPEEDYNOTE_MODS
-    // PluginHost: 只在编译期 Mod 打开时增加"同步"设置页
+    // PluginHost: 只在编译期 Mod 打开时增加"同步"和"Mod"设置页
     SyncModUI::addSyncTab(tabWidget, this);
+    ModManagerUI::addModTab(tabWidget, this);
 #endif
 
     // === Buttons ===
@@ -220,6 +222,16 @@ void ControlPanelDialog::switchToSyncTab()
 {
     for (int i = 0; i < tabWidget->count(); ++i) {
         if (tabWidget->tabText(i) == QStringLiteral("同步")) {
+            tabWidget->setCurrentIndex(i);
+            return;
+        }
+    }
+}
+
+void ControlPanelDialog::switchToModTab()
+{
+    for (int i = 0; i < tabWidget->count(); ++i) {
+        if (tabWidget->tabText(i) == QStringLiteral("Mod")) {
             tabWidget->setCurrentIndex(i);
             return;
         }

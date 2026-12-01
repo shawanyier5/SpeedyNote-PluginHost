@@ -9,7 +9,7 @@
 | 原始项目 | [alpha-liu-01/SpeedyNote](https://github.com/alpha-liu-01/SpeedyNote) |
 | 原作者 | alpha-liu-01 |
 | 许可证 | GPL-3.0（版权归原作者，本派生版沿用） |
-| 派生版本 | SpeedyNote-PluginHost（本地版号 `SpeedyNote插件版 1.0`） |
+| 派生版本 | SpeedyNote-PluginHost（本地版号 `SpeedyNote插件版 1.1`） |
 | 改造者 | **AI（WorkBuddy）辅助重构**，非原作者维护 |
 | 配套仓库 | `SpeedyNote-SyncMod`（同步模块静态库） |
 
@@ -25,8 +25,8 @@
 | 文件 | 改动 | 性质 |
 |---|---|---|
 | `source/Main.cpp` | 加 ModHost 的 include、启动 `initializeAll`、退出 `shutdownAll`（3 处） | 纯接入，不改逻辑 |
-| `source/MainWindow.cpp` | 溢出菜单加「立即同步」/「同步设置...」两个入口 | 新增 UI 入口 |
-| `source/ControlPanelDialog.cpp/.h` | 设置面板注入「同步」标签页；加 `switchToSyncTab()` | 新增 UI 页 |
+| `source/MainWindow.cpp` | 溢出菜单加「立即同步」/「同步设置...」/「Mod 管理...」三个入口 | 新增 UI 入口 |
+| `source/ControlPanelDialog.cpp/.h` | 设置面板注入「同步」+「Mod」标签页；加 `switchToSyncTab()` / `switchToModTab()` | 新增 UI 页 |
 | `CMakeLists.txt` | 加 `SPEEDYNOTE_MODS` 开关、引入同步库、追加源码、修正 Win Ink OCR 强制开启逻辑 | 构建配置 |
 
 逐行补丁与重放方法见 `patches/APPLY.md`。
@@ -38,6 +38,7 @@
 | `ModHost.h/.cpp` | 编译期静态 Mod 注册中心：接口 `IMod`、静态注册宏、生命周期管理、异常隔离 |
 | `SyncModAdapter.h/.cpp` | 把同步库包装成 Mod；负责 `.snbx` 导入、同名冲突备份、ETag 回填 |
 | `SyncSettingsUI.h/.cpp` | 设置面板「同步」页 + 冲突四选一对话框 + 菜单入口查找 |
+| `ModManagerUI.h/.cpp`（1.1 新增） | 设置面板「Mod」页：管理 exe 同目录 `mods/` 里的 zip/gz/tgz 包，支持安装 / 启用禁用（`.disabled` 后缀）/ 清理缓存 / 删除；不加载包内代码，保持编译期静态架构 |
 
 ## 三、同步模块（另一个仓库 `SpeedyNote-SyncMod`，由本库编译期链接）
 

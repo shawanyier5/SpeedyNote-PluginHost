@@ -3,13 +3,15 @@
 > **本仓库是 [alpha-liu-01/SpeedyNote](https://github.com/alpha-liu-01/SpeedyNote) 的派生版本**，由 AI 辅助重构改造，用于个人 Win11 + Android 双设备同步场景。
 >
 > - **原作者**：alpha-liu-01（原项目 GPL-3.0，版权归原作者所有）
-> - **本派生版**：SpeedyNote-PluginHost（编译期 Mod + 多端同步）
+> - **本派生版**：SpeedyNote-PluginHost（编译期 Mod + 多端同步 + Mod 包管理）
 > - **改造方式**：AI（WorkBuddy）辅助完成，非原作者维护，问题请勿打扰原作者
 > - **改了什么 / 如何重放**：见 [PLUGINHOST.md](./PLUGINHOST.md) 和 [patches/APPLY.md](./patches/APPLY.md)
 >
 > 作者内核代码（Document / Viewport / strokes / pdf）**零改动**，全部改动用 `#ifdef SPEEDYNOTE_MODS` 包裹。
 >
-> **版本命名规则**：当前为 `SpeedyNote插件版 1.0`；小改版依次 `1.1`、`1.2`…；大版本更新依次为 `2.1`、`3.1`…（大版本号 + 该大版本下的首个序号）。
+> **当前版本**：`SpeedyNote插件版 1.1`（在 1.0 基础上新增 Mod 包管理页：安装 / 启用禁用 / 清理 / 删除）。
+>
+> **版本命名规则**：小改版依次 `1.1`、`1.2`…；大版本更新依次为 `2.1`、`3.1`…（大版本号 + 该大版本下的首个序号）。
 
 ---
 

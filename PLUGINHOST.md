@@ -16,6 +16,7 @@ mods/
   ModHost.h/.cpp          Mod 注册中心（静态注册，异常隔离）
   SyncModAdapter.h/.cpp   把库 B 的 SyncManager 包装成 Mod，负责 .snbx 导入与冲突处理
   SyncSettingsUI.h/.cpp   设置面板"同步"标签页 + 冲突选择对话框
+  ModManagerUI.h/.cpp     设置面板"Mod"标签页：安装/启用禁用/清理缓存/删除 Mod 包
 patches/
   Main.cpp.patch          对上游 Main.cpp 的最小改动
   CMakeLists.patch        对上游 CMake 的改动
@@ -27,7 +28,8 @@ patches/
 | 文件 | 改动 | 关闭方式 |
 |---|---|---|
 | `source/Main.cpp` | 加 `#include "mods/ModHost.h"`、启动时 `ModHost::initializeAll(&app)`、退出时 `shutdownAll()` | `#ifdef SPEEDYNOTE_MODS` |
-| `source/ControlPanelDialog.cpp` | 加 `#include "SyncSettingsUI.h"`、构造函数末尾调用 `addSyncTab()` | `#ifdef SPEEDYNOTE_MODS` |
+| `source/ControlPanelDialog.cpp/.h` | 加 `#include`、调用 `addSyncTab()` / `addModTab()`、`switchToSyncTab()` / `switchToModTab()` | `#ifdef SPEEDYNOTE_MODS` |
+| `source/MainWindow.cpp` | 溢出菜单加「立即同步」「同步设置...」「Mod 管理...」三个入口 | `#ifdef SPEEDYNOTE_MODS` |
 | `CMakeLists.txt` | 加 `option(SPEEDYNOTE_MODS ...)`、引入库 B、追加 mods 源文件 | 选项 OFF |
 | 无其他 | 作者核心代码（Document / Viewport / strokes / pdf）零改动 | — |
 
@@ -65,6 +67,20 @@ cmake --build build
 **PDF 一起同步**：打包时会读取 `document.json`（兼容 `pdf_path` / `pdf_relative_path` / 多 PDF 的 `pdf_sources[]`），把笔记本外部引用的 PDF 一并放进 zip 的 `embedded/`，并改写 JSON 里的路径为 `../embedded/xxx.pdf`——和上游导出格式一致，所以 PDF 批注笔记本换设备也能正常打开。
 
 **冲突绝不静默覆盖**：本地与远端同名时弹四选一对话框——保留本地 / 使用远端（保留备份后覆盖）/ 两份都留（推荐）/ 取消。选"两份都留"时本地原版改名为 `xxx.snb.bak-时间戳` 保留。
+
+## Mod 管理（1.1 新增）
+
+**入口**：主界面「...」菜单 →「Mod 管理...」，或设置 → **Mod** 标签页。
+
+Mod 包统一放在 **`speedynote.exe` 同目录的 `mods` 文件夹**（首次打开设置自动创建）。支持 `.zip` / `.gz` / `.tgz` 压缩包，界面提供：
+
+- **安装...**：从外部选择压缩包，复制到 `mods/`（同名可确认覆盖）。
+- **启用/禁用**：给文件加/去 `.disabled` 后缀，不改动压缩包内容。禁用的包显示为灰色「已禁用」。
+- **清理缓存**：删除 `mods/.cache/`（解压缓存），不动 Mod 包本身。
+- **删除**：确认后删除选中的 Mod 包。
+- **打开文件夹 / 刷新**：直接在文件管理器打开 `mods/`，或重新扫描。
+
+注意：当前仍是**编译期静态 Mod 架构**，Mod 管理页负责管理分发包的存放与状态，不加载压缩包里的可执行代码——这样保持低内存、旧设备可跑，也保证 Android 端一致。真正的动态代码加载需要另走动态库路线（当初性能优先已放弃）。
 
 ## 与库 B 的关系
 

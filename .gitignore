@@ -54,6 +54,7 @@ dmg_temp/
 
 out/
 build/
+build-mod/
 build-debug/
 linux/ocr-models/
 linux/onnxruntime-build/
