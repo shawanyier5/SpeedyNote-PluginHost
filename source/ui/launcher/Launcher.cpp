@@ -18,6 +18,9 @@
 #endif
 #include "../widgets/ExportProgressWidget.h"
 #include "../../MainWindow.h"
+#ifdef SPEEDYNOTE_MODS
+#include "../../ControlPanelDialog.h"
+#endif
 #include "../../core/NotebookLibrary.h"
 #include "../../core/SandboxPdfOwnership.h"
 #include "../../core/Document.h"
@@ -330,6 +333,16 @@ void Launcher::setupNavigation()
     m_searchBtn->setCheckable(true);
     navLayout->addWidget(m_searchBtn);
     
+#ifdef SPEEDYNOTE_MODS
+    // Settings button (plugin build only): open the app's built-in settings
+    // panel straight from the home page, without opening a note first.
+    m_settingsBtn = new LauncherNavButton(m_navSidebar);
+    m_settingsBtn->setIconName("settings");
+    m_settingsBtn->setText(tr("Settings"));
+    m_settingsBtn->setCheckable(false);
+    navLayout->addWidget(m_settingsBtn);
+#endif
+
     // Spacer to push buttons to top
     navLayout->addStretch();
     
@@ -358,6 +371,21 @@ void Launcher::setupNavigation()
     connect(m_searchBtn, &LauncherNavButton::clicked, this, [this]() {
         switchToView(View::Search);
     });
+#ifdef SPEEDYNOTE_MODS
+    connect(m_settingsBtn, &LauncherNavButton::clicked, this, [this]() {
+        // Same settings-opening path as MainWindow's overflow menu / app.settings:
+        //     ControlPanelDialog dlg(mainWindow, parent); dlg.exec();
+        MainWindow* mw = MainWindow::findExistingMainWindow();
+        if (!mw) {
+            // The home page can be shown before any MainWindow exists. Create
+            // one so the dialog has a real MainWindow to apply changes to.
+            mw = new MainWindow();
+            mw->setAttribute(Qt::WA_DeleteOnClose);
+        }
+        ControlPanelDialog dlg(mw, this);
+        dlg.exec();
+    });
+#endif
 }
 
 // ============================================================================
@@ -656,6 +684,9 @@ void Launcher::setNavigationCompact(bool compact)
     m_timelineBtn->setCompact(compact);
     m_starredBtn->setCompact(compact);
     m_searchBtn->setCompact(compact);
+#ifdef SPEEDYNOTE_MODS
+    m_settingsBtn->setCompact(compact);
+#endif
     
     // Update sidebar width
     if (compact) {
@@ -2065,4 +2096,3 @@ QStringList Launcher::survivingNotebookBundles(const QStringList& bundlesBeingDe
     return survivors;
 }
 #endif
-
