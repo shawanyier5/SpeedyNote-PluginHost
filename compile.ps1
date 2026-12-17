@@ -301,7 +301,8 @@ $cmakeArgs = @(
     "-DCMAKE_C_COMPILER=$cCompiler",
     "-DCMAKE_CXX_COMPILER=$cxxCompiler",
     "-DCMAKE_MAKE_PROGRAM=$toolchainPath/bin/mingw32-make.exe",
-    "-DCMAKE_BUILD_TYPE=$buildType"
+    "-DCMAKE_BUILD_TYPE=$buildType",
+    "-DSPEEDYNOTE_MODS=ON"
 )
 
 if ($qt5) {
@@ -309,6 +310,11 @@ if ($qt5) {
 }
 if ($win32) {
     $qtPathCmake = $qtSdkPath -replace '\\', '/'
+    $cmakeArgs += "-DQT_PATH=$qtPathCmake"
+} else {
+    # Pass the detected toolchain path explicitly so builds work from any drive,
+    # not only C:/msys64 (fixes MSYS2 installed to D:).
+    $qtPathCmake = $toolchainPath -replace '\\', '/'
     $cmakeArgs += "-DQT_PATH=$qtPathCmake"
 }
 
