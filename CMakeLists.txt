@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 cmake_policy(SET CMP0074 NEW)
 
-project(SpeedyNote VERSION 1.6.3 LANGUAGES C CXX)
+project(SpeedyNote VERSION 1.6.4 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -1326,7 +1326,7 @@ elseif(OHOS)
     # which harmony/build-hap.sh locates by the lib*-harmonyos glob.
 
     # One integer that must increase with every release. Same scheme as the
-    # template's 1.0.0 -> 1000000, so 1.6.3 -> 1006003. Computed rather than
+    # template's 1.0.0 -> 1000000, so 1.6.4 -> 1006004. Computed rather than
     # concatenated: pasting the components together would make 1.10.0 sort below
     # 1.6.3 and the platform would refuse the update as a downgrade.
     math(EXPR SPEEDYNOTE_HARMONY_VERSION_CODE
