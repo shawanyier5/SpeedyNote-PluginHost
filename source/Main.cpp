@@ -622,11 +622,21 @@ static void applyWindowsFonts(QApplication& app)
 
 static void applyWindowsPalette(QApplication& app)
 {
-    if (!isWindows11()) {
-        app.setStyle(isWindowsDarkMode() ? "Fusion" : "windowsvista");
+    // Query the OS theme and version once per startup. Both helpers hit the
+    // Windows registry / kernel-version APIs, and the original code called
+    // isWindowsDarkMode() twice (style choice + palette choice) and
+    // isWindows11() twice. Cache the answers so a cold start performs one
+    // read of each instead of two. The two decisions now also use the same
+    // theme snapshot, so a theme flip during startup cannot leave the style
+    // and the palette disagreeing.
+    const bool win11 = isWindows11();
+    const bool darkMode = isWindowsDarkMode();
+
+    if (!win11) {
+        app.setStyle(darkMode ? "Fusion" : "windowsvista");
     }
 
-    if (isWindowsDarkMode()) {
+    if (darkMode) {
         QPalette darkPalette;
 
         QColor darkGray(53, 53, 53);
