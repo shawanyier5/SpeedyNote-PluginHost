@@ -87,6 +87,7 @@ void addSyncTab(QTabWidget* tabWidget, QWidget* parent)
     platformCombo->addItem(QStringLiteral("禁用（不同步）"), 0);
     platformCombo->addItem(QStringLiteral("WebDAV（坚果云等网盘）"), 1);
     platformCombo->addItem(QStringLiteral("OneDrive 本地文件夹"), 2);
+    platformCombo->addItem(QStringLiteral("GitHub（仓库同步）"), 3);
     platformCombo->setCurrentIndex(static_cast<int>(cfg->platform()));
 
     QSpinBox* intervalSpin = new QSpinBox(tab);
@@ -110,6 +111,22 @@ void addSyncTab(QTabWidget* tabWidget, QWidget* parent)
     QLineEdit* oneEdit = new QLineEdit(cfg->onedriveLocalPath(), tab);
     oneEdit->setPlaceholderText(QStringLiteral("OneDrive 同步文件夹的本地路径"));
 
+    // GitHub 字段：owner/repo/branch/token/path（token 用密码模式显示）
+    QLabel* webHeader = new QLabel(QStringLiteral("—— WebDAV 设置 ——"), tab);
+    QLabel* oneHeader = new QLabel(QStringLiteral("—— OneDrive 设置 ——"), tab);
+    QLabel* ghHeader = new QLabel(QStringLiteral("—— GitHub 设置 ——"), tab);
+    QLineEdit* ghOwnerEdit = new QLineEdit(cfg->githubOwner(), tab);
+    ghOwnerEdit->setPlaceholderText(QStringLiteral("GitHub 用户名或组织名"));
+    QLineEdit* ghRepoEdit = new QLineEdit(cfg->githubRepo(), tab);
+    ghRepoEdit->setPlaceholderText(QStringLiteral("仓库名，如 speedynote-notes"));
+    QLineEdit* ghBranchEdit = new QLineEdit(cfg->githubBranch(), tab);
+    ghBranchEdit->setPlaceholderText(QStringLiteral("分支名，默认 main"));
+    QLineEdit* ghTokenEdit = new QLineEdit(cfg->githubToken(), tab);
+    ghTokenEdit->setEchoMode(QLineEdit::Password);
+    ghTokenEdit->setPlaceholderText(QStringLiteral("个人访问令牌 PAT（私有仓库需 repo 权限）"));
+    QLineEdit* ghPathEdit = new QLineEdit(cfg->githubPath(), tab);
+    ghPathEdit->setPlaceholderText(QStringLiteral("仓库内子目录，留空 = 根目录"));
+
     QPushButton* testButton = new QPushButton(QStringLiteral("测试连接"), tab);
     QPushButton* syncButton = new QPushButton(QStringLiteral("立即同步"), tab);
     QHBoxLayout* buttonRow = new QHBoxLayout;
@@ -122,7 +139,8 @@ void addSyncTab(QTabWidget* tabWidget, QWidget* parent)
 
     // ---- 保存：任何改动都立即写盘并让 Manager 重建后端/定时器 ----
     auto save = [adapter, cfg, platformCombo, intervalSpin, startupCheck,
-                 dirEdit, urlEdit, userEdit, passEdit, oneEdit]() {
+                 dirEdit, urlEdit, userEdit, passEdit, oneEdit,
+                 ghOwnerEdit, ghRepoEdit, ghBranchEdit, ghTokenEdit, ghPathEdit]() {
         cfg->setPlatform(static_cast<SyncMod::SyncConfig::Platform>(
             platformCombo->currentData().toInt()));
         cfg->setIntervalMinutes(intervalSpin->value());
@@ -132,6 +150,11 @@ void addSyncTab(QTabWidget* tabWidget, QWidget* parent)
         cfg->setWebdavUsername(userEdit->text().trimmed());
         cfg->setWebdavPassword(passEdit->text());
         cfg->setOnedriveLocalPath(oneEdit->text().trimmed());
+        cfg->setGithubOwner(ghOwnerEdit->text().trimmed());
+        cfg->setGithubRepo(ghRepoEdit->text().trimmed());
+        cfg->setGithubBranch(ghBranchEdit->text().trimmed());
+        cfg->setGithubToken(ghTokenEdit->text());   // PAT 不做 trim，按原样保存
+        cfg->setGithubPath(ghPathEdit->text().trimmed());
         cfg->save();
         adapter->reloadSettings();
     };
@@ -146,6 +169,11 @@ void addSyncTab(QTabWidget* tabWidget, QWidget* parent)
     QObject::connect(userEdit, &QLineEdit::editingFinished, tab, [save]() { save(); });
     QObject::connect(passEdit, &QLineEdit::editingFinished, tab, [save]() { save(); });
     QObject::connect(oneEdit, &QLineEdit::editingFinished, tab, [save]() { save(); });
+    QObject::connect(ghOwnerEdit, &QLineEdit::editingFinished, tab, [save]() { save(); });
+    QObject::connect(ghRepoEdit, &QLineEdit::editingFinished, tab, [save]() { save(); });
+    QObject::connect(ghBranchEdit, &QLineEdit::editingFinished, tab, [save]() { save(); });
+    QObject::connect(ghTokenEdit, &QLineEdit::editingFinished, tab, [save]() { save(); });
+    QObject::connect(ghPathEdit, &QLineEdit::editingFinished, tab, [save]() { save(); });
 
     // ---- 测试连接 / 立即同步 ----
     QObject::connect(testButton, &QPushButton::clicked, tab, [adapter, statusLabel]() {
@@ -188,17 +216,56 @@ void addSyncTab(QTabWidget* tabWidget, QWidget* parent)
     form->addRow(QStringLiteral("启动行为"), startupCheck);
     form->addRow(QStringLiteral("笔记本目录"),
                  makeDirRow(tab, dirEdit, QStringLiteral("选择笔记本目录"), [save]() { save(); }));
-    form->addRow(new QLabel(QStringLiteral("—— WebDAV 设置 ——"), tab));
+    form->addRow(webHeader);
     form->addRow(QStringLiteral("服务器地址"), urlEdit);
     form->addRow(QStringLiteral("用户名"), userEdit);
     form->addRow(QStringLiteral("密码"), passEdit);
-    form->addRow(new QLabel(QStringLiteral("—— OneDrive 设置 ——"), tab));
-    form->addRow(QStringLiteral("本地文件夹"),
-                 makeDirRow(tab, oneEdit, QStringLiteral("选择 OneDrive 同步文件夹"), [save]() { save(); }));
+    form->addRow(oneHeader);
+    QWidget* oneDirRow =
+        makeDirRow(tab, oneEdit, QStringLiteral("选择 OneDrive 同步文件夹"), [save]() { save(); });
+    form->addRow(QStringLiteral("本地文件夹"), oneDirRow);
+    form->addRow(ghHeader);
+    form->addRow(QStringLiteral("用户名 / 组织"), ghOwnerEdit);
+    form->addRow(QStringLiteral("仓库名"), ghRepoEdit);
+    form->addRow(QStringLiteral("分支"), ghBranchEdit);
+    form->addRow(QStringLiteral("访问令牌 PAT"), ghTokenEdit);
+    form->addRow(QStringLiteral("仓库内子目录"), ghPathEdit);
     form->addRow(buttonRow);
     form->addRow(QStringLiteral("状态"), statusLabel);
     form->addRow(new QLabel(
-        QStringLiteral("提示：密码保存在本机配置中。检测到同名笔记本时不会静默覆盖，会弹出冲突选择。"), tab));
+        QStringLiteral("提示：密码 / PAT 保存在本机配置中。GitHub 用提交 sha 作为版本标识；"
+                       "检测到同名笔记本时不会静默覆盖，会弹出冲突选择。"), tab));
+
+    // 按当前平台显示/隐藏对应字段组。字段行的 label 由 QFormLayout 自动生成，
+    // 用 labelForField 取回一并隐藏，避免留下空标签。
+    auto updateVisibility = [form, platformCombo, webHeader, oneHeader, ghHeader,
+                             urlEdit, userEdit, passEdit, oneDirRow,
+                             ghOwnerEdit, ghRepoEdit, ghBranchEdit, ghTokenEdit, ghPathEdit]() {
+        const int p = platformCombo->currentData().toInt();
+        const bool web = (p == 1);
+        const bool one = (p == 2);
+        const bool gh  = (p == 3);
+        auto showRow = [form](QWidget* w, bool visible) {
+            w->setVisible(visible);
+            if (QWidget* label = form->labelForField(w))
+                label->setVisible(visible);
+        };
+        webHeader->setVisible(web);
+        showRow(urlEdit, web);
+        showRow(userEdit, web);
+        showRow(passEdit, web);
+        oneHeader->setVisible(one);
+        showRow(oneDirRow, one);
+        ghHeader->setVisible(gh);
+        showRow(ghOwnerEdit, gh);
+        showRow(ghRepoEdit, gh);
+        showRow(ghBranchEdit, gh);
+        showRow(ghTokenEdit, gh);
+        showRow(ghPathEdit, gh);
+    };
+    updateVisibility();
+    QObject::connect(platformCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
+                     tab, [updateVisibility](int) { updateVisibility(); });
 
     tabWidget->addTab(tab, QStringLiteral("同步"));
 }
