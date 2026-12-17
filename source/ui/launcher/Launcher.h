@@ -184,6 +184,9 @@ private:
     LauncherNavButton* m_timelineBtn = nullptr;
     LauncherNavButton* m_starredBtn = nullptr;
     LauncherNavButton* m_searchBtn = nullptr;
+#ifdef SPEEDYNOTE_MODS
+    LauncherNavButton* m_settingsBtn = nullptr;
+#endif
     
     // Timeline view
     QWidget* m_timelineView = nullptr;
@@ -219,4 +222,3 @@ private:
 };
 
 #endif // LAUNCHER_H
-
