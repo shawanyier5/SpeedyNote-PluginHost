@@ -1,7 +1,13 @@
 cmake_minimum_required(VERSION 3.16)
 cmake_policy(SET CMP0074 NEW)
 
-project(SpeedyNote VERSION 1.6.4 LANGUAGES C CXX)
+project(SpeedyNote VERSION 1.3 LANGUAGES C CXX)
+# project(VERSION 1.3) has no PATCH component, so PROJECT_VERSION_PATCH is
+# empty. Numeric consumers (Windows VERSIONINFO tuple, Harmony version code)
+# need a digit there; APP_VERSION still uses PROJECT_VERSION = "1.3".
+if(NOT DEFINED PROJECT_VERSION_PATCH OR PROJECT_VERSION_PATCH STREQUAL "")
+    set(PROJECT_VERSION_PATCH 0)
+endif()
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
